@@ -26,14 +26,21 @@ def sentence_count(text: str) -> int:
     return text.count(".")
 
 
-def main() -> None:
-    text = ENTRY
+def validate(text: str) -> None:
+    """Gate-check the entry the same way the sealed scorer will."""
+    if not text.strip():
+        raise SystemExit("entry must not be only whitespace")
     if not (1 <= len(text) <= 400):
         raise SystemExit(f"entry is {len(text)} chars, must be 1-400")
     if sentence_count(text) != 2:
         raise SystemExit(f"entry has {sentence_count(text)} sentences, must be 2")
-    if not text.strip():
-        raise SystemExit("entry must not be only whitespace")
+    if text != text.strip() or text.endswith(" "):
+        raise SystemExit("entry must not have leading/trailing whitespace")
+
+
+def main() -> None:
+    text = ENTRY
+    validate(text)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(text, encoding="utf-8")
     print(f"wrote {len(text)} chars, {sentence_count(text)} sentences -> {OUTPUT_PATH}")
